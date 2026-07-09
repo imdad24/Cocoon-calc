@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cocoon Calc">
+<title>Cocoon Calc</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:#f4f6ff;color:#1a1a2e;font-family:'Inter',sans-serif;padding-bottom:60px}
+
+/* HEADER */
+.header{
+  padding:52px 24px 28px;
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.header::after{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:rgba(255,255,255,0.08);border-radius:50%}
+.header::before{content:'';position:absolute;bottom:-30px;left:-30px;width:120px;height:120px;background:rgba(255,255,255,0.06);border-radius:50%}
+.logo{width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px;border:2px solid rgba(255,255,255,0.3);box-shadow:0 8px 32px rgba(0,0,0,0.15)}
+.header h1{font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-0.02em}
+.header p{font-size:0.7rem;color:rgba(255,255,255,0.7);margin-top:4px;letter-spacing:0.1em;text-transform:uppercase}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:2px solid #e8ecff;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(102,126,234,0.08)}
+.tab{flex:1;padding:14px;text-align:center;font-size:0.78rem;font-weight:600;color:#9ca3af;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s}
+.tab.active{color:#667eea;border-bottom-color:#667eea}
+
+/* MAIN */
+.main{max-width:480px;margin:0 auto;padding:22px 16px 0}
+.page{display:none}.page.active{display:block}
+
+/* SECTION LABEL */
+.sec{font-size:0.6rem;font-weight:700;color:#667eea;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:10px;padding-left:2px}
+
+/* CARD */
+.card{background:#fff;border:1.5px solid #e8ecff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 2px 16px rgba(102,126,234,0.08)}
+
+/* INPUTS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field label{display:block;font-size:0.6rem;font-weight:700;color:#9ca3af;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:7px}
+.field label em{font-style:normal;color:#667eea}
+.field input{width:100%;background:#f8f9ff;border:1.5px solid #e8ecff;border-radius:11px;padding:13px 14px;color:#1a1a2e;font-family:'Inter',sans-serif;font-size:1rem;font-weight:600;outline:none;-webkit-appearance:none;transition:border-color 0.2s,box-shadow 0.2s}
+.field input::placeholder{color:#d1d5db;font-weight:400}
+.field input:focus{border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,0.12);background:#fff}
+.field .note{font-size:0.58rem;color:#d1d5db;margin-top:5px;padding-left:2px}
+
+/* BADGE */
+.badge{background:linear-gradient(135deg,#f0f3ff,#e8ecff);border:1px solid #d4d8ff;border-radius:10px;padding:10px 14px;margin-top:10px;display:none;justify-content:space-between;align-items:center}
+.badge span{font-size:0.65rem;color:#9ca3af}
+.badge strong{font-size:0.92rem;font-weight:700;color:#667eea}
+
+/* BUTTON */
+.btn{width:100%;padding:16px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border:none;border-radius:14px;color:#fff;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(102,126,234,0.35);transition:transform 0.1s,box-shadow 0.2s;margin-top:2px}
+.btn:active{transform:scale(0.98);box-shadow:0 2px 10px rgba(102,126,234,0.25)}
+
+/* ERROR */
+.err{background:#fff5f5;border:1.5px solid #fecaca;border-radius:12px;padding:13px 16px;color:#ef4444;font-size:0.8rem;margin-top:16px;display:none;line-height:1.5}
+.err.on{display:block}
+
+/* RESULT */
+.result{background:#fff;border:1.5px solid #e8ecff;border-radius:18px;margin-top:18px;overflow:hidden;display:none;box-shadow:0 2px 16px rgba(102,126,234,0.08)}
+.result.on{display:block}
+
+/* Pills */
+.pills{display:flex;gap:6px;padding:12px 16px;background:#f8f9ff;border-bottom:1px solid #e8ecff;flex-wrap:wrap}
+.pill{padding:5px 12px;border-radius:20px;border:1.5px solid #e8ecff;font-size:0.6rem;font-weight:600;color:#c4c9e8;transition:all 0.2s}
+.pill.on{border-color:#667eea;color:#667eea;background:#f0f3ff}
+
+/* Output grid */
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#e8ecff}
+.ocell{background:#fff;padding:16px}
+.ocell .ol{font-size:0.55rem;font-weight:700;color:#c4c9e8;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:5px}
+.ocell .ov{font-size:1.2rem;font-weight:700;letter-spacing:-0.02em}
+.ocell .os{font-size:0.55rem;color:#d1d5db;margin-top:3px}
+.purple{color:#7c3aed}.blue{color:#2563eb}.teal{color:#0891b2}.dark{color:#1a1a2e}
+
+/* Net bar */
+.nbar{padding:10px 16px;background:#f8f9ff;border-top:1px solid #e8ecff;font-size:0.65rem;color:#9ca3af;line-height:1.6}
+
+/* Big price */
+.bigwrap{padding:22px 18px;border-top:1px solid #e8ecff;background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+.biglabel{font-size:0.58rem;font-weight:700;color:#86efac;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px}
+.bigprice{font-size:2.4rem;font-weight:800;color:#16a34a;letter-spacing:-0.04em;line-height:1}
+.bigunit{font-size:0.7rem;color:#86efac;margin-top:4px}
+.bigfm{margin-top:14px;padding-top:14px;border-top:1px solid #bbf7d0;font-size:0.63rem;color:#6b7280;line-height:1.9}
+.bigfm span{color:#2563eb;font-weight:600}
+
+/* History */
+.hdiv{height:1px;background:#e8ecff;margin:8px 0 20px}
+.hitem{background:#fff;border:1.5px solid #e8ecff;border-radius:14px;padding:13px 15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 1px 8px rgba(102,126,234,0.06);transition:border-color 0.2s}
+.hitem:active{border-color:#667eea}
+.hinfo{font-size:0.62rem;color:#9ca3af;line-height:1.8}
+.hinfo b{color:#6b7280;font-weight:600}
+.hprice{font-size:1rem;font-weight:700;color:#16a34a;white-space:nowrap;margin-left:10px}
+.hdel{font-size:0.58rem;color:#ef4444;padding:4px 9px;border:1px solid #fecaca;border-radius:7px;margin-left:8px;cursor:pointer;background:#fff5f5}
+.nohi{text-align:center;padding:28px;color:#d1d5db;font-size:0.78rem}
+
+/* Info */
+.info-card{background:#fff;border:1.5px solid #e8ecff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(102,126,234,0.06)}
+.info-card h3{font-size:0.8rem;font-weight:700;margin-bottom:12px;color:#667eea}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f3f4f6}
+.info-row:last-child{border-bottom:none}
+.info-row span{font-size:0.72rem;color:#9ca3af}
+.info-row strong{font-size:0.72rem;color:#1a1a2e;font-weight:600}
+.const-block{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.const-item{display:flex;justify-content:space-between;align-items:center;border-radius:10px;padding:11px 14px}
+.const-item span{font-size:0.7rem;color:#6b7280}
+.const-item strong{font-size:0.9rem;font-weight:800}
+.ci1{background:#f5f3ff}.c165{color:#7c3aed}
+.ci2{background:#eff6ff}.c150{color:#2563eb}
+.ci3{background:#f0fdfa}.c133{color:#0891b2}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">🪲</div>
+  <h1>Cocoon Calc</h1>
+  <p>Shell Ratio · Reindata · Purchase Price</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('calc',this)">🧮 Calculator</div>
+  <div class="tab" onclick="showTab('history',this)">🕓 History</div>
+  <div class="tab" onclick="showTab('info',this)">📋 Info</div>
+</div>
+
+<div class="main">
+
+  <!-- CALCULATOR -->
+  <div class="page active" id="tab-calc">
+
+    <div class="sec">Cocoon Sample</div>
+    <div class="card">
+      <div style="margin-bottom:14px">
+        <div class="field">
+          <label><em>N</em> &nbsp;No. of Cocoons</label>
+          <input type="number" id="nc" placeholder="e.g. 20" inputmode="numeric" oninput="autoCalc()">
+          <div class="note">Number of cocoons in your sample</div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label><em>A</em> &nbsp;Cocoon Wt of N (g)</label>
+          <input type="number" id="cw" placeholder="e.g. 30.0" inputmode="decimal" step="0.01" oninput="autoCalc()">
+          <div class="note">Total weight of N cocoons</div>
+        </div>
+        <div class="field">
+          <label><em>B</em> &nbsp;Shell Wt of N (g)</label>
+          <input type="number" id="sw" placeholder="e.g. 4.8" inputmode="decimal" step="0.01" oninput="autoCalc()">
+          <div class="note">Shell weight of N cocoons</div>
+        </div>
+      </div>
+      <div class="badge" id="single-badge">
+        <span>Single Cocoon Weight</span>
+        <strong id="single-wt">—</strong>
+      </div>
+    </div>
+
+    <div class="sec">Pricing Parameters</div>
+    <div class="card">
+      <div class="g3">
+        <div class="field">
+          <label><em>SP</em> Selling Price</label>
+          <input type="number" id="sp" placeholder="5800" inputmode="decimal">
+          <div class="note">₹ per kg</div>
+        </div>
+        <div class="field">
+          <label><em>CoP</em> Cost of Prod.</label>
+          <input type="number" id="cp" placeholder="600" inputmode="decimal">
+          <div class="note">₹ per kg</div>
+        </div>
+        <div class="field">
+          <label><em>P</em> Profit</label>
+          <input type="number" id="pf" placeholder="500" inputmode="decimal">
+          <div class="note">₹ per kg</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calc()">⚡ &nbsp;Calculate Purchase Price</button>
+    <div class="err" id="err"></div>
+
+    <div class="result" id="res">
+      <div class="pills">
+        <div class="pill" id="p165">≤ 16% → 165</div>
+        <div class="pill" id="p150">16.1–18% → 150</div>
+        <div class="pill" id="p133">&gt;18% → 133</div>
+      </div>
+      <div class="ogrid">
+        <div class="ocell"><div class="ol">Shell Ratio</div><div class="ov purple" id="o-sr">—</div><div class="os">B ÷ A × 100</div></div>
+        <div class="ocell"><div class="ol">Reindata Constant</div><div class="ov blue" id="o-c">—</div><div class="os" id="o-cr">—</div></div>
+        <div class="ocell"><div class="ol">Reindata (kg)</div><div class="ov dark" id="o-rd">—</div><div class="os">Constant ÷ Shell Ratio</div></div>
+        <div class="ocell"><div class="ol">Net Amount</div><div class="ov teal" id="o-net">—</div><div class="os">SP − CoP − Profit</div></div>
+      </div>
+      <div class="nbar" id="o-nf"></div>
+      <div class="bigwrap">
+        <div class="biglabel">Purchase Price of Cocoons</div>
+        <div class="bigprice" id="o-pp">—</div>
+        <div class="bigunit">per kg of cocoon</div>
+        <div class="bigfm" id="o-fm"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HISTORY -->
+  <div class="page" id="tab-history">
+    <div class="nohi" id="nohi">No calculations yet</div>
+    <div id="hl"></div>
+  </div>
+
+  <!-- INFO -->
+  <div class="page" id="tab-info">
+    <div class="sec">Formulas Used</div>
+    <div class="info-card">
+      <h3>📐 Shell Ratio</h3>
+      <div class="info-row"><span>Formula</span><strong>Shell Wt ÷ Cocoon Wt × 100</strong></div>
+      <div class="info-row"><span>Unit</span><strong>Percentage (%)</strong></div>
+    </div>
+    <div class="info-card">
+      <h3>📊 Reindata Constants</h3>
+      <div class="const-block">
+        <div class="const-item ci1"><span>Shell Ratio 14.0% – 16.0%</span><strong class="c165">165</strong></div>
+        <div class="const-item ci2"><span>Shell Ratio 16.1% – 18.0%</span><strong class="c150">150</strong></div>
+        <div class="const-item ci3"><span>Shell Ratio above 18.0%</span><strong class="c133">133</strong></div>
+      </div>
+    </div>
+    <div class="info-card">
+      <h3>💰 Purchase Price Formula</h3>
+      <div class="info-row"><span>Reindata (kg)</span><strong>Constant ÷ Shell Ratio</strong></div>
+      <div class="info-row"><span>Net</span><strong>SP − CoP − Profit</strong></div>
+      <div class="info-row"><span>Purchase Price</span><strong>Net ÷ Reindata</strong></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var H=[];
+try{H=JSON.parse(localStorage.getItem('cch3')||'[]')}catch(e){}
+
+function showTab(name,el){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+function autoCalc(){
+  var nc=parseFloat(document.getElementById('nc').value);
+  var cw=parseFloat(document.getElementById('cw').value);
+  var b=document.getElementById('single-badge');
+  if(nc>0&&cw>0){
+    document.getElementById('single-wt').textContent=(Math.round((cw/nc)*1000)/1000).toFixed(3)+' g';
+    b.style.display='flex';
+  }else{b.style.display='none'}
+}
+
+function gc(sr){
+  if(sr>=14&&sr<=16) return{v:165,r:'14.0% – 16.0%',k:'165'};
+  if(sr>16&&sr<=18)  return{v:150,r:'16.1% – 18.0%',k:'150'};
+  if(sr>18)          return{v:133,r:'18.1% and above',k:'133'};
+  return null;
+}
+
+function rnd(v,d){return Math.round(v*Math.pow(10,d))/Math.pow(10,d)}
+
+function calc(){
+  var nc=parseFloat(document.getElementById('nc').value);
+  var cw=parseFloat(document.getElementById('cw').value);
+  var sw=parseFloat(document.getElementById('sw').value);
+  var sp=parseFloat(document.getElementById('sp').value);
+  var cp=parseFloat(document.getElementById('cp').value);
+  var pf=parseFloat(document.getElementById('pf').value);
+  document.getElementById('err').className='err';
+  if(isNaN(nc)||nc<=0) return se('Enter number of cocoons in sample');
+  if(isNaN(cw)||cw<=0) return se('Enter total Cocoon Weight');
+  if(isNaN(sw)||sw<=0) return se('Enter total Shell Weight');
+  if(sw>=cw)           return se('Shell Weight must be less than Cocoon Weight');
+  if(isNaN(sp)||isNaN(cp)||isNaN(pf)) return se('Enter Selling Price, Cost of Production and Profit');
+  var sr=rnd((sw/cw)*100,3);
+  var co=gc(sr);
+  if(!co) return se('Shell Ratio below 14% — no valid constant');
+  var rd=rnd(co.v/sr,4);
+  var net=sp-cp-pf;
+  var pp=rnd(net/rd,2);
+  var swt=rnd(cw/nc,3);
+  document.getElementById('o-sr').textContent=sr.toFixed(3)+'%';
+  document.getElementById('o-c').textContent=co.v;
+  document.getElementById('o-cr').textContent=co.r;
+  document.getElementById('o-rd').textContent=rd.toFixed(4)+' kg';
+  document.getElementById('o-net').textContent='₹'+net;
+  document.getElementById('o-nf').textContent='Net = ₹'+sp+' − ₹'+cp+' − ₹'+pf+' = ₹'+net;
+  document.getElementById('o-pp').textContent='₹ '+pp.toFixed(2);
+  document.getElementById('o-fm').innerHTML='Single Cocoon Wt: <span>'+swt.toFixed(3)+'g</span> &nbsp;|&nbsp; Shell Ratio: <span>'+sr.toFixed(3)+'%</span><br>Net ÷ Reindata = <span>₹'+net+'</span> ÷ <span>'+rd.toFixed(4)+'</span> = <span>₹'+pp.toFixed(2)+'</span>';
+  ['p165','p150','p133'].forEach(function(id){document.getElementById(id).className='pill'});
+  document.getElementById('p'+co.v).className='pill on';
+  document.getElementById('res').className='result on';
+  var en={id:Date.now(),nc:nc,cw:cw,sw:sw,swt:swt,sr:sr,c:co.v,rd:rd,sp:sp,cp:cp,pf:pf,net:net,pp:pp,t:new Date().toLocaleTimeString()};
+  H.unshift(en);if(H.length>20)H.pop();
+  try{localStorage.setItem('cch3',JSON.stringify(H))}catch(e){}
+  rh();
+}
+
+function se(m){document.getElementById('err').textContent='⚠ '+m;document.getElementById('err').className='err on';document.getElementById('res').className='result'}
+
+function rh(){
+  var l=document.getElementById('hl'),n=document.getElementById('nohi');
+  if(!H.length){n.style.display='block';l.innerHTML='';return}
+  n.style.display='none';
+  l.innerHTML=H.map(function(h){
+    return '<div class="hitem" onclick="lh('+h.id+')"><div><div class="hinfo"><b>N:</b>'+h.nc+' · <b>CW:</b>'+h.cw+'g · <b>SW:</b>'+h.sw+'g · <b>SR:</b>'+h.sr+'%</div><div class="hinfo"><b>SP:</b>₹'+h.sp+' · <b>CoP:</b>₹'+h.cp+' · <b>P:</b>₹'+h.pf+' · '+h.t+'</div></div><div style="display:flex;align-items:center"><div class="hprice">₹'+h.pp.toFixed(2)+'</div><div class="hdel" onclick="event.stopPropagation();dh('+h.id+')">✕</div></div></div>';
+  }).join('');
+}
+
+function lh(id){
+  var h=H.find(function(x){return x.id===id});if(!h)return;
+  document.getElementById('nc').value=h.nc;
+  document.getElementById('cw').value=h.cw;
+  document.getElementById('sw').value=h.sw;
+  document.getElementById('sp').value=h.sp;
+  document.getElementById('cp').value=h.cp;
+  document.getElementById('pf').value=h.pf;
+  showTab('calc',document.querySelectorAll('.tab')[0]);
+  calc();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function dh(id){
+  H=H.filter(function(x){return x.id!==id});
+  try{localStorage.setItem('cch3',JSON.stringify(H))}catch(e){}
+  rh();
+}
+
+document.getElementById('nc').value='20';
+document.getElementById('sp').value='5800';
+document.getElementById('cp').value='600';
+document.getElementById('pf').value='500';
+rh();
+</script>
+</body>
+</html>
